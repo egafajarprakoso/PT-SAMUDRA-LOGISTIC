@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Samudra Warehouse</title>
+<meta name="claude:search" content="Aplikasi warehouse untuk mencatat penerimaan barang: DO, GR, selisih qty, dan status per toko dan brand. Ada ringkasan, tabel dengan filter, form input, serta tempel dan salin data Excel. Warna biru dongker dan kuning.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#13233a;--mut:#5a6a80;--line:#d5dce5;--navy:#0e2a4a;--yel:#ffc629;--ok:#157347;--bad:#c0362c;--warn:#8a5a00;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1520;--card:#152131;--ink:#e6edf5;--mut:#9aabc0;--line:#2a3a50;--navy:#081a30;--ok:#5fd394;--bad:#ff8a80;--warn:#ffc629;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1520;--card:#152131;--ink:#e6edf5;--mut:#9aabc0;--line:#2a3a50;--navy:#081a30;--ok:#5fd394;--bad:#ff8a80;--warn:#ffc629;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif}
+header{background:var(--navy);color:#fff;border-bottom:6px solid transparent;border-image:repeating-linear-gradient(135deg,#ffc629 0 12px,#0e2a4a 12px 24px) 6;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1,h2,.num{font-family:'Barlow Condensed','Arial Narrow',sans-serif;margin:0}
+h1{font-size:25px}header small{display:block;opacity:.75}
+h2{font-size:20px;margin-bottom:10px}
+main{padding:18px 20px;max-width:1500px;margin:auto}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 12px}
+button{cursor:pointer;font-weight:600}.pri{background:var(--yel);border-color:var(--yel);color:#13233a}
+:focus-visible{outline:3px solid var(--yel);outline-offset:1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+nav button{background:none;color:#fff;border-color:transparent}nav button[aria-current=page]{border-color:var(--yel);color:var(--yel)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));background:var(--card);border:1px solid var(--line);margin-bottom:18px}
+.stats div{padding:14px 16px;border-right:1px solid var(--line)}.num{font-size:36px;font-variant-numeric:tabular-nums}
+.stats span{color:var(--mut)}
+.panel{background:var(--card);border:1px solid var(--line);padding:16px;margin-bottom:18px}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{background:var(--yel);color:#13233a;text-align:left;cursor:pointer}th,td{padding:8px 10px;border-bottom:1px solid var(--line)}
+td button{padding:3px 8px;margin-right:4px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.ok,.bad,.warn{font-weight:600}
+.row{display:grid;grid-template-columns:minmax(120px,1fr) 2fr auto;gap:10px;margin:8px 0;align-items:center}
+.track{height:14px;background:var(--line)}.track i{display:block;height:100%;background:var(--yel)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:6px solid var(--yel);width:min(640px,94vw);padding:18px}
+dialog::backdrop{background:#0009}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+label{display:grid;gap:3px;color:var(--mut)}textarea{width:100%;height:160px}
+#msg{min-height:1.4em;color:var(--mut)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>PT Samudra Logistic Service</h1><small>Warehouse: penerimaan barang (DO dan GR)</small></div>
+  <nav><button data-v="ringkasan">Ringkasan</button><button data-v="data">Data penerimaan</button></nav>
+</header>
+<main>
+  <div class="bar">
+    <button class="pri" id="add">Tambah penerimaan</button>
+    <button id="imp">Tempel dari Excel</button>
+    <button id="exp">Salin ke Excel</button>
+  </div>
+  <div id="msg" role="status"></div>
+  <div class="bar">
+    <input id="q" placeholder="Cari DO, GR, Ref TS, toko…" aria-label="Cari">
+    <select id="fm" aria-label="Bulan"></select><select id="fb" aria-label="Brand"></select><select id="fs" aria-label="Status"></select>
+  </div>
+  <section id="ringkasan">
+    <div class="stats" id="stats"></div>
+    <div class="panel"><h2>Qty DO per toko pengirim</h2><div id="chart"></div></div>
+    <div class="panel"><h2>Perlu ditindaklanjuti</h2><div id="todo"></div></div>
+  </section>
+  <section id="data"><div class="wrap"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div></section>
+</main>
+<dialog id="dlg"><h2 id="dt"></h2><div class="grid" id="fields"></div><div class="bar"><button class="pri" id="save">Simpan</button><button data-close>Batal</button></div><div id="err" class="bad"></div></dialog>
+<dialog id="pd"><h2 id="pt"></h2><p id="ph"></p><textarea id="ta" aria-label="Data Excel"></textarea><div class="bar"><button class="pri" id="do">Impor data</button><button data-close>Tutup</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const F=[['arrival','Arrival','date'],['to','To Store'],['code','Store Code'],['ref','Ref TS OUT'],['brand','Brand'],['store','FR Store'],['do','DO'],['qdo','Qty DO','number'],['gr','GR Number'],['qgr','Qty GR','number'],['grd','GR Date','date']];
+const S=(code,ref,store,d,q,gr)=>({arrival:'2026-11-30',to:'DCE5',code,ref,brand:'LACOSTE',store,do:d,qdo:q,gr,qgr:q,grd:'2026-12-01'});
+let rows=[S('LC1A','570000862','LACOSTE PLAZA INDONESIA','8013201855',17,'5045636113'),S('LC18','570028258','LACOSTE GRAND INDONESIA JKT','8013251109',10,'5045636129')];
+const KEY='samudra-wms';let edit=-1,sort=['arrival',-1];
+try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s))rows=s}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){$('msg').textContent='Data tidak bisa disimpan di browser ini. Salin ke Excel agar tidak hilang.'}};
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const month=r=>r.arrival?MON[+r.arrival.slice(5,7)-1]+' '+r.arrival.slice(0,4):'';
+const fmt=d=>d?d.split('-').reverse().join('/'):'';
+const diff=r=>r.gr&&r.qgr!==''?r.qgr-r.qdo:'';
+const status=r=>diff(r)===''?'Menunggu GR':diff(r)?'Selisih':'GR Done';
+const cls={'GR Done':'ok','Selisih':'bad','Menunggu GR':'warn'};
+const COLS=[['Month',month],['Arrival',r=>fmt(r.arrival),'arrival'],['To Store',r=>r.to],['Store Code',r=>r.code],['Ref TS OUT',r=>r.ref],['Ref TS Out',r=>r.code+r.ref],['Brand',r=>r.brand],['FR Store',r=>r.store],['DO',r=>r.do],['Qty DO',r=>r.qdo,'qdo'],['GR Number',r=>r.gr],['Qty GR',r=>r.qgr,'qgr'],['GR Date',r=>fmt(r.grd),'grd'],['Diff',diff],['Task of SLS',status]];
+function shown(){const q=$('q').value.toLowerCase();return rows.filter(r=>(!q||COLS.map(c=>c[1](r)).join(' ').toLowerCase().includes(q))&&(!$('fm').value||month(r)===$('fm').value)&&(!$('fb').value||r.brand===$('fb').value)&&(!$('fs').value||status(r)===$('fs').value))}
+function opts(id,all,vals){const el=$(id),v=el.value;el.innerHTML=`<option value="">${all}</option>`+[...new Set(vals)].filter(Boolean).map(x=>`<option>${esc(x)}</option>`).join('');el.value=v}
+function render(){
+  opts('fm','Semua bulan',rows.map(month));opts('fb','Semua brand',rows.map(r=>r.brand));opts('fs','Semua status',Object.keys(cls));
+  const L=shown(),sum=k=>L.reduce((a,r)=>a+(+r[k]||0),0);
+  const [k,dir]=sort,col=COLS.find(c=>(c[2]||c[0])===k)||COLS[1],val=r=>col[2]?r[col[2]]:col[1](r);
+  L.sort((a,b)=>String(val(a)).localeCompare(String(val(b)),'id',{numeric:true})*dir);
+  $('stats').innerHTML=[['Dokumen DO',L.length],['Qty DO',sum('qdo')],['Qty GR',sum('qgr')],['Menunggu GR',L.filter(r=>status(r)==='Menunggu GR').length],['Dokumen selisih',L.filter(r=>status(r)==='Selisih').length]].map(([a,b])=>`<div><span>${a}</span><div class="num">${b.toLocaleString('id')}</div></div>`).join('');
+  const by={};L.forEach(r=>by[r.store]=(by[r.store]||0)+(+r.qdo||0));const max=Math.max(1,...Object.values(by));
+  $('chart').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([s,n])=>`<div class="row"><span>${esc(s)}</span><div class="track"><i style="width:${n/max*100}%"></i></div><b>${n}</b></div>`).join('')||'Tidak ada data yang cocok.';
+  $('todo').innerHTML=L.filter(r=>status(r)!=='GR Done').map(r=>`<p><span class="${cls[status(r)]}">${status(r)}</span>: DO ${esc(r.do)}, ${esc(r.store)}</p>`).join('')||'Tidak ada DO yang menunggu GR atau selisih.';
+  $('th').innerHTML='<tr>'+COLS.map(c=>`<th data-k="${c[2]||c[0]}">${c[0]}</th>`).join('')+'<th>Aksi</th></tr>';
+  $('tb').innerHTML=L.map(r=>{const i=rows.indexOf(r);return'<tr>'+COLS.map(c=>{const v=c[1](r);return`<td class="${c[0]==='Task of SLS'?cls[v]:c[0]==='Diff'&&v?'bad':''}">${esc(v)}</td>`}).join('')+`<td><button data-e="${i}">Ubah</button><button data-d="${i}">Hapus</button></td></tr>`}).join('')||'<tr><td colspan="16">Belum ada data. Tambah penerimaan atau tempel dari Excel.</td></tr>';
+}
+function view(){const v=location.hash==='#data'?'data':'ringkasan';['ringkasan','data'].forEach(x=>$(x).hidden=x!==v);document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
+function form(i){edit=i;const r=rows[i]||{};$('dt').textContent=i<0?'Tambah penerimaan':'Ubah penerimaan';$('err').textContent='';$('fields').innerHTML=F.map(([k,l,t='text'])=>`<label>${l}<input id="f_${k}" type="${t}" min="0" value="${esc(r[k])}"></label>`).join('');$('dlg').showModal()}
+$('save').onclick=()=>{const r={};F.forEach(([k,,t])=>{const v=$('f_'+k).value.trim();r[k]=t==='number'&&v!==''?+v:v});
+  if(!r.arrival||!r.do||r.qdo===''){$('err').textContent='Isi Arrival, DO, dan Qty DO.';return}
+  if(r.gr&&r.qgr===''){$('err').textContent='Isi Qty GR untuk GR Number ini.';return}
+  if(rows.some((x,i)=>i!==edit&&x.do===r.do)){$('err').textContent='Nomor DO ini sudah tercatat.';return}
+  edit<0?rows.push(r):rows[edit]=r;persist();$('dlg').close();render();$('msg').textContent='Data disimpan.'};
+function iso(s){s=s.trim();let m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(m)return`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  m=s.match(/^(\d{1,2})[ -]([A-Za-z]{3})[a-z]*[ -](\d{4})$/);if(m){const n=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(m[2].toLowerCase().replace('mei','may').replace('agu','aug').replace('okt','oct').replace('des','dec'))+1;if(n)return`${m[3]}-${String(n).padStart(2,'0')}-${m[1].padStart(2,'0')}`}return''}
+function panel(t,h,v,imp){$('pt').textContent=t;$('ph').textContent=h;$('ta').value=v;$('do').hidden=!imp;$('pd').showModal()}
+$('imp').onclick=()=>panel('Tempel dari Excel','Salin baris dari Excel (15 kolom, Month sampai Task of SLS, urutan seperti tabel), lalu tempel di sini. DO yang sudah ada akan diperbarui.','',true);
+$('do').onclick=()=>{let ok=0,skip=0;$('ta').value.split('\n').filter(l=>l.trim()).forEach(l=>{const c=l.split('\t').map(x=>x.trim());const a=iso(c[1]||'');
+  if(c.length<10||!a||!c[8]||!/^\d+$/.test(c[9])){skip++;return}
+  const r={arrival:a,to:c[2],code:c[3],ref:c[4],brand:c[6],store:c[7],do:c[8],qdo:+c[9],gr:c[10]||'',qgr:/^\d+$/.test(c[11])?+c[11]:'',grd:iso(c[12]||'')};
+  const i=rows.findIndex(x=>x.do===r.do);i<0?rows.push(r):rows[i]=r;ok++});
+  persist();$('pd').close();render();$('msg').textContent=`${ok} baris diimpor, ${skip} baris dilewati (judul kolom atau format tidak sesuai).`};
+$('exp').onclick=async()=>{const t=[COLS.map(c=>c[0]),...shown().map(r=>COLS.map(c=>c[1](r)))].map(a=>a.join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(t);$('msg').textContent='Data tersalin. Tempel di Excel.'}catch(e){panel('Salin ke Excel','Pilih semua teks di bawah, salin, lalu tempel di Excel.',t,false);$('ta').select()}};
+document.addEventListener('click',e=>{const b=e.target.closest('button,th');if(!b)return;const d=b.dataset;
+  if(d.v){location.hash=d.v}else if('close'in d)b.closest('dialog').close();else if(d.e)form(+d.e);
+  else if(d.d){if(b.dataset.sure){rows.splice(+d.d,1);persist();render();$('msg').textContent='Data dihapus.'}else{b.dataset.sure=1;b.textContent='Yakin hapus?'}}
+  else if(d.k){sort=[d.k,sort[0]===d.k?-sort[1]:1];render()}});
+$('add').onclick=()=>form(-1);['q','fm','fb','fs'].forEach(id=>$(id).oninput=render);
+addEventListener('hashchange',view);view();render();
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+{
+  "perusahaan": "PT Samudra Logistic Service",
+  "modul": "Penerimaan barang (DO dan GR)",
+  "kolom": [
+    "Month",
+    "Arrival",
+    "To Store",
+    "Store Code",
+    "Ref TS OUT",
+    "Ref TS Out",
+    "Brand",
+    "FR Store",
+    "DO",
+    "Qty DO",
+    "GR Number",
+    "Qty GR",
+    "GR Date",
+    "Diff",
+    "Task of SLS"
+  ],
+  "ringkasan": {
+    "jumlah_do": 2,
+    "total_qty_do": 27,
+    "total_qty_gr": 27
+  },
+  "data": [
+    {
+      "Month": "November 2026",
+      "Arrival": "2026-11-30",
+      "To Store": "DCE5",
+      "Store Code": "LC1A",
+      "Ref TS OUT": "570000862",
+      "Ref TS Out": "LC1A570000862",
+      "Brand": "LACOSTE",
+      "FR Store": "LACOSTE PLAZA INDONESIA",
+      "DO": "8013201855",
+      "Qty DO": 17,
+      "GR Number": "5045636113",
+      "Qty GR": 17,
+      "GR Date": "2026-12-01",
+      "Diff": 0,
+      "Task of SLS": "GR Done"
+    },
+    {
+      "Month": "November 2026",
+      "Arrival": "2026-11-30",
+      "To Store": "DCE5",
+      "Store Code": "LC18",
+      "Ref TS OUT": "570028258",
+      "Ref TS Out": "LC18570028258",
+      "Brand": "LACOSTE",
+      "FR Store": "LACOSTE GRAND INDONESIA JKT",
+      "DO": "8013251109",
+      "Qty DO": 10,
+      "GR Number": "5045636129",
+      "Qty GR": 10,
+      "GR Date": "2026-12-01",
+      "Diff": 0,
+      "Task of SLS": "GR Done"
+    }
+  ]
+}
